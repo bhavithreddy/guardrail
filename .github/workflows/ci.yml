@@ -37,4 +37,15 @@ jobs:
       - run: terraform fmt -check -recursive ../..
       - run: terraform init -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}"
       - run: terraform validate
-      - run: terraform plan -input=false
+      - run: terraform plan -input=false -out=tfplan
+      - run: terraform show -json tfplan > plan.json
+      - name: Install Conftest
+        working-directory: .
+        run: |
+          curl -sSL https://github.com/open-policy-agent/conftest/releases/download/v0.71.1/conftest_0.71.1_Linux_x86_64.tar.gz | tar xz conftest
+          sudo mv conftest /usr/local/bin/
+      - name: Policy unit tests
+        working-directory: .
+        run: conftest verify --policy policy
+      - name: Check plan against policy
+        run: conftest test plan.json --policy ../../../policy
