@@ -42,7 +42,10 @@ jobs:
       - name: Install Conftest
         working-directory: .
         run: |
-          curl -sSL https://github.com/open-policy-agent/conftest/releases/download/v0.71.1/conftest_0.71.1_Linux_x86_64.tar.gz | tar xz conftest
+          curl --proto '=https' --tlsv1.2 -sSfL -o conftest.tar.gz \
+            https://github.com/open-policy-agent/conftest/releases/download/v0.71.1/conftest_0.71.1_Linux_x86_64.tar.gz
+          echo "c3f6b2a753bd56e377a1e51a95ae3e057f926f2e9139f7d5b5dfbbaf810f7985  conftest.tar.gz" | sha256sum -c -
+          tar xzf conftest.tar.gz conftest
           sudo mv conftest /usr/local/bin/
       - name: Policy unit tests
         working-directory: .
